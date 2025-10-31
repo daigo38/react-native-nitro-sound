@@ -5,6 +5,8 @@ import NitroModules
 final class HybridSound: HybridSoundSpec_base, HybridSoundSpec_protocol {
     // Small delay to ensure the audio session is fully active before recording starts
     private let audioSessionActivationDelay: TimeInterval = 0.1
+    // Centralized session options used for playAndRecord category
+    private let sessionOptions: AVAudioSession.CategoryOptions = [.mixWithOthers, .allowBluetoothA2DP, .defaultToSpeaker]
     private var audioRecorder: AVAudioRecorder?
     private var audioPlayer: AVAudioPlayer?
     private var audioEngine: AVAudioEngine?
@@ -54,7 +56,7 @@ final class HybridSound: HybridSoundSpec_base, HybridSoundSpec_protocol {
                 try self.recordingSession?.setCategory(
                     .playAndRecord,
                     mode: sessionMode,
-                    options: [.mixWithOthers, .allowBluetoothA2DP, .defaultToSpeaker]
+                    options: self.sessionOptions
                 )
                 try self.recordingSession?.setActive(true)
 
@@ -182,7 +184,7 @@ final class HybridSound: HybridSoundSpec_base, HybridSoundSpec_protocol {
                                     try audioSession.setCategory(
                                         .playAndRecord,
                                         mode: sessionMode,
-                                        options: [.mixWithOthers, .allowBluetoothA2DP, .defaultToSpeaker]
+                                        options: self.sessionOptions
                                     )
                                     try audioSession.setActive(true, options: [])
                                     print("🎙️ ✅ Audio session recovered successfully")
@@ -200,7 +202,7 @@ final class HybridSound: HybridSoundSpec_base, HybridSoundSpec_protocol {
                                     try audioSession.setCategory(
                                         .playAndRecord,
                                         mode: sessionMode,
-                                        options: [.mixWithOthers, .allowBluetoothA2DP, .defaultToSpeaker]
+                                        options: self.sessionOptions
                                     )
                                     try audioSession.setActive(true)
                                     print("🎙️ ✅ Forced immediate session takeover")
@@ -249,7 +251,7 @@ final class HybridSound: HybridSoundSpec_base, HybridSoundSpec_protocol {
                                     try audioSession.setCategory(
                                         .playAndRecord,
                                         mode: sessionMode,
-                                        options: [.mixWithOthers, .allowBluetoothA2DP, .defaultToSpeaker]
+                                        options: self.sessionOptions
                                     )
                                     try audioSession.setActive(true)
                                     print("🎙️ Audio session fully reset for retry")
@@ -312,7 +314,7 @@ final class HybridSound: HybridSoundSpec_base, HybridSoundSpec_protocol {
                                         try audioSession.setCategory(
                                             .playAndRecord,
                                             mode: sessionMode,
-                                            options: [.mixWithOthers, .allowBluetoothA2DP, .defaultToSpeaker]
+                                            options: self.sessionOptions
                                         )
                                         try audioSession.setActive(true, options: [])
                                     } catch {
@@ -326,7 +328,7 @@ final class HybridSound: HybridSoundSpec_base, HybridSoundSpec_protocol {
                                             try audioSession.setCategory(
                                                 .playAndRecord,
                                                 mode: sessionMode,
-                                                options: [.mixWithOthers, .allowBluetoothA2DP, .defaultToSpeaker]
+                                                options: self.sessionOptions
                                             )
                                             try audioSession.setActive(true)
                                             print("🎙️ Audio session corrected and exclusively activated")
