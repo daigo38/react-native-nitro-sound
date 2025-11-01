@@ -40,7 +40,7 @@ class SoundWebImpl implements SoundType {
       const stream = await navigator.mediaDevices.getUserMedia({
         audio: {
           channelCount: audioSets?.AudioChannels || 1,
-          sampleRate: audioSets?.AudioSamplingRate || 44100,
+          sampleRate: audioSets?.AudioSamplingRate || 22050,
           echoCancellation: true,
           noiseSuppression: true,
         },
@@ -54,7 +54,7 @@ class SoundWebImpl implements SoundType {
       // Create MediaRecorder
       const options: MediaRecorderOptions = {
         mimeType: this.getMimeType(audioSets),
-        audioBitsPerSecond: audioSets?.AudioEncodingBitRate || 128000,
+        audioBitsPerSecond: audioSets?.AudioEncodingBitRate || 32000,
       };
 
       this.mediaRecorder = new MediaRecorder(stream, options);

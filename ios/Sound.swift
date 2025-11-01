@@ -728,9 +728,11 @@ final class HybridSound: HybridSoundSpec_base, HybridSoundSpec_protocol {
 
         // Default settings
         settings[AVFormatIDKey] = Int(kAudioFormatMPEG4AAC)
-        settings[AVSampleRateKey] = 44100
-        settings[AVNumberOfChannelsKey] = 2
+        settings[AVSampleRateKey] = 22050
+        settings[AVNumberOfChannelsKey] = 1
         settings[AVEncoderAudioQualityKey] = AVAudioQuality.high.rawValue
+        // Set explicit encoder bitrate default to 32kbps
+        settings[AVEncoderBitRateKey] = 32000
 
         // Apply custom settings
         if let audioSets = audioSets {
@@ -746,6 +748,10 @@ final class HybridSound: HybridSoundSpec_base, HybridSoundSpec_protocol {
             }
             if let format = audioSets.AVFormatIDKeyIOS {
                 settings[AVFormatIDKey] = getAudioFormatID(from: format)
+            }
+            // CommonAudioSet override for bitrate if provided
+            if let bitrate = audioSets.AudioEncodingBitRate {
+                settings[AVEncoderBitRateKey] = Int(bitrate)
             }
         }
 

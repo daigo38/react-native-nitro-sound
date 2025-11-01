@@ -246,7 +246,7 @@ if (Platform.OS === 'android') {
 | :------------------------ | :----------------------------------------------: | :---------------: | :---------------------------------------------------- |
 | mmss                      |                 `number` seconds                 |     `string`      | Convert seconds to `minute:second` string             |
 | mmssss                    |                 `number` seconds                 |     `string`      | Convert seconds to `minute:second:millisecond` string |
-| setSubscriptionDuration   |                `number` duration                 |      `void`       | Set callback interval in ms (default 500ms)           |
+| setSubscriptionDuration   |                `number` seconds                  |      `void`       | Set callback interval in seconds (defaults: ~0.06s native, 0.01s web) |
 | startRecorder             |       `string?` uri, `AudioSet?` audioSet,       | `Promise<string>` | Start recording with optional path and audio settings |
 |                           |            `boolean?` meteringEnabled            |                   |                                                       |
 | pauseRecorder             |                                                  | `Promise<string>` | Pause recording                                       |
@@ -431,11 +431,13 @@ The library automatically detects the platform and applies the appropriate setti
 ```typescript
 const audioSet: AudioSet = {
   // iOS-specific settings
-  AVSampleRateKeyIOS: 44100,
+  AVSampleRateKeyIOS: 22050,
   AVFormatIDKeyIOS: AVEncodingOption.aac,
   AVEncoderAudioQualityKeyIOS: AVEncoderAudioQualityIOSType.high,
-  AVNumberOfChannelsKeyIOS: 2,
+  AVNumberOfChannelsKeyIOS: 1,
   AVModeIOS: 'measurement', // Available options: 'gameChatAudio', 'measurement', 'moviePlayback', 'spokenAudio', 'videoChat', 'videoRecording', 'voiceChat', 'voicePrompt'
+  // Common setting also respected on iOS (mapped to AVEncoderBitRateKey)
+  AudioEncodingBitRate: 32000,
 };
 ```
 
@@ -448,8 +450,8 @@ const audioSet: AudioSet = {
   AudioSourceAndroid: AudioSourceAndroidType.MIC,
   // Common audio settings (apply on Android as well)
   // Tip: prefer these for consistent quality
-  AudioSamplingRate: 44100,
-  AudioEncodingBitRate: 128000,
+  AudioSamplingRate: 22050,
+  AudioEncodingBitRate: 32000,
   AudioChannels: 1,
 };
 ```
@@ -461,8 +463,8 @@ For consistent settings across platforms, use common properties that work on bot
 ```typescript
 const audioSet: AudioSet = {
   // Common settings automatically applied to the appropriate platform
-  AudioSamplingRate: 44100,
-  AudioEncodingBitRate: 128000,
+  AudioSamplingRate: 22050,
+  AudioEncodingBitRate: 32000,
   AudioChannels: 1,
 };
 ```
@@ -486,20 +488,20 @@ const uri = await Sound.startRecorder(
 
 On Android, when specific numeric values are not provided, the library applies sensible defaults based on `AudioQuality`.
 
-- `low`: `22050 Hz`, `64 kbps`, `mono`
+- `low`: `22050 Hz`, `32 kbps`, `mono` (default when `AudioQuality` is omitted)
 - `medium`: `44100 Hz`, `128 kbps`, `mono`
-- `high`: `48000 Hz`, `192 kbps`, `stereo` (default when `AudioQuality` is omitted)
+- `high`: `48000 Hz`, `192 kbps`, `stereo`
 
 Notes:
 
-- If `AudioQuality` is not provided, the recorder defaults to `high`.
+- If `AudioQuality` is not provided, the recorder defaults to `low`.
 - You can still override any of `AudioSamplingRate`, `AudioEncodingBitRate`, or `AudioChannels` explicitly; explicit values take precedence over `AudioQuality` defaults.
 
 ## Default Path
 
-- Default path for android uri is `{cacheDir}/sound.mp4`.
-- Default path for ios uri is `{cacheDir}/sound.m4a`.
-- Default path for web: Files are stored as Blob URLs in memory.
+- Android: Internal app files directory (e.g. `context.filesDir`), filename `sound_<timestamp>.mp4`.
+- iOS: Documents directory, filename `sound_<timestamp>.m4a`.
+- Web: Files are stored as Blob URLs in memory (Object URLs).
 
 > **Tip**: Store the file path returned by `startRecorder()` immediately for later use in playback or file management.
 
@@ -781,3 +783,9 @@ See the [contributing guide](CONTRIBUTING.md) to learn how to contribute to the 
 ## License
 
 MIT
+
+# Packaging
+```
+yarn prepare && npm pack
+```
+ここで作ったやつをexpoのapps/mobile/vendorに配置
