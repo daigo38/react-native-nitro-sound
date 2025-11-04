@@ -208,13 +208,13 @@ class HybridSound : HybridSoundSpec() {
                 setAudioEncoder(audioEncoder)
 
                 // Apply sane defaults based on AudioQuality when explicit values are missing
-                // Default to HIGH if not provided
-                val audioQuality = sanitizedAudioSets?.AudioQuality ?: AudioQualityType.HIGH
+                // Default to LOW if not provided (22050 Hz, mono, 32 kbps)
+                val audioQuality = sanitizedAudioSets?.AudioQuality ?: AudioQualityType.LOW
 
                 // Define quality presets to avoid repetition
                 data class QualitySettings(val samplingRate: Int, val channels: Int, val bitrate: Int)
                 val presets = mapOf(
-                    AudioQualityType.LOW to QualitySettings(22050, 1, 64000),
+                    AudioQualityType.LOW to QualitySettings(22050, 1, 32000),
                     AudioQualityType.MEDIUM to QualitySettings(44100, 1, 128000),
                     AudioQualityType.HIGH to QualitySettings(48000, 2, 192000)
                 )
